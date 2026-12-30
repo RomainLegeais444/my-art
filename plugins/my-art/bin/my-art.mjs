@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { creerGalerie, decrocher, poserCartel, avecFfmpeg, RUBRIQUES } from '../lib/galerie.mjs';
+import { chercher } from '../lib/chercher.mjs';
 import { deposer } from '../lib/deposer.mjs';
 import { VERSION, PORT, RACINE, CACHE, lireReglages, ecrireReglages } from '../lib/reglages.mjs';
 
@@ -15,6 +16,8 @@ const AIDE = `My Art ${VERSION} : la galerie de tes créations, sur ta machine.
   accrocher <fichier> --titre "…" --marque "…" --rubrique … --type "…"
             [--idee "l'idée en une phrase"] [--choix "pourquoi cette version"]
             [--variante autre.png]… [--id nom] [--projet nom] [--pose secondes]
+  chercher <dossier>…            les images et vidéos à importer, les plus récentes d'abord [--limite 60]
+  importer <liste.json>          accroche une liste : [{ "fichier", "titre", "marque", "rubrique", "type", "idee"? }]
   liste                          les œuvres au mur, avec leur nom projet/id
   decrocher <projet/id>          la retire du mur, le fichier reste (raccrocher annule)
   cartel <projet/id> "phrase"    change la phrase du cartel
@@ -27,7 +30,7 @@ Fichiers : PNG, JPG, WebP, GIF, MP4, MOV, M4V. Galerie : ${RACINE}`;
 const [commande, ...args] = process.argv.slice(2), options = { variantes: [] }, reste = [];
 const sortir = (m) => { console.error(m); process.exit(2); };
 for (let i = 0; i < args.length; i++) {
-  const m = /^--(titre|marque|rubrique|type|variante|pose|id|projet|idee|choix)$/.exec(args[i]);
+  const m = /^--(titre|marque|rubrique|type|variante|pose|limite|id|projet|idee|choix)$/.exec(args[i]);
   if (args[i] === '--sans-navigateur') options.muet = true;
   else if (!m) { if (args[i].startsWith('--')) sortir(`option inconnue : ${args[i]}`); reste.push(args[i]); }
   else if (args[i + 1] == null) sortir(`valeur manquante après ${args[i]}`);
@@ -63,6 +66,8 @@ async function ouvrir() {
     spawn(cmd, a, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
   }
   console.log(`My Art est ouvert : ${s.url}`);
+  const { oeuvres } = await fetch(s.url + '/api/galerie').then(r => r.json()).catch(() => ({}));
+  if (oeuvres && !oeuvres.length) console.log('Le mur est vide : propose à l’utilisateur d’importer ses créations.');
 }
 const cible = () => { const [projet, id, trop] = String(reste[0] || '').split('/'); if (!projet || !id || trop) sortir('donne le nom projet/id, comme dans la commande liste'); return [projet, id]; };
 
@@ -76,6 +81,23 @@ try {
     const r = await deposer(RACINE, reste[0], { ...options, pose });
     console.log(`${r.remplace ? 'Mise à jour' : 'Accrochée'} : ${r.fiche.titre} (${r.projet}/${r.fiche.id}), ${r.fiche.variantes.length} variante(s)`);
     const s = await enMarche(); console.log(s ? `${s.url}/#oeuvre=${r.projet}~${r.fiche.id}` : 'Pour la voir : my-art.mjs ouvrir');
+  } else if (commande === 'chercher') {
+    if (!reste.length) sortir('donne au moins un dossier, choisi par l’utilisateur');
+    const n = options.limite == null ? 60 : Number(options.limite); if (!(n > 0)) sortir('--limite attend un nombre');
+    const r = await chercher(RACINE, reste), l = r.garde.slice(0, n);
+    for (const x of l) console.log(`${x.date} ${x.video ? 'vidéo' : 'image'} ${x.w}x${x.h} ${x.fichier}`);
+    console.log(`${r.garde.length} création(s) possible(s)${l.length < r.garde.length ? `, ${l.length} montrée(s) : --limite ${r.garde.length} pour tout voir` : ''}. Écartées : ${r.petits} trop petite(s) ou illisible(s), ${r.doubles} déjà au mur ou en double, ${r.nuage} restée(s) dans iCloud.`);
+    for (const d of r.refuses) console.log(`DOSSIER NON LU (accès refusé) : ${d}`);
+  } else if (commande === 'importer') {
+    if (!reste[0]) sortir('donne le fichier de la liste');
+    let l; try { l = JSON.parse(await fs.readFile(reste[0], 'utf8')); } catch (e) { sortir(`liste illisible : ${e.message}`); }
+    if (!Array.isArray(l) || !l.length) sortir('la liste doit être un tableau JSON non vide');
+    let ok = 0;
+    for (const x of l) try {
+      if (!x || typeof x.fichier !== 'string') throw new Error('il manque : fichier');
+      const r = await deposer(RACINE, x.fichier, x); ok++; console.log(`Accrochée : ${r.fiche.titre} (${r.projet}/${r.fiche.id})`);
+    } catch (e) { console.log(`REFUSÉE : ${x?.fichier || JSON.stringify(x)} : ${e.message}`); }
+    console.log(`${ok} accrochée(s) sur ${l.length}`); if (ok < l.length) process.exitCode = 1;
   } else if (commande === 'liste') {
     const { oeuvres, manquantes, illisibles } = await creerGalerie({ racine: RACINE, cache: CACHE }).lister();
     for (const o of oeuvres) console.log(`${o.id.replace('~', '/')} : ${o.t} (${o.m}, ${o.ty})`);

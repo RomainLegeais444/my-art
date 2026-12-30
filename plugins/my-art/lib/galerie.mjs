@@ -21,7 +21,7 @@ export const RUBRIQUES = [
 const IMAGES = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
 const VIDEOS = ['.mp4', '.mov', '.m4v'];
 export const estVideo = (f) => VIDEOS.includes(path.extname(f).toLowerCase());
-const estOeuvre = (f) => estVideo(f) || IMAGES.includes(path.extname(f).toLowerCase());
+export const estOeuvre = (f) => estVideo(f) || IMAGES.includes(path.extname(f).toLowerCase());
 
 const lancer = (cmd, args, timeout = 60_000) => new Promise((ok, ko) => {
   const env = { ...process.env, PATH: `${process.env.PATH || ''}:/opt/homebrew/bin:/usr/local/bin` };
@@ -55,7 +55,7 @@ const existe = (f) => fs.stat(f).then(s => s.isFile(), () => false);
 // Chemin écrit dans une fiche → chemin absolu, toujours dans projets/.
 const absolu = (racine, slug, fichier) => cheminSur(racine, path.join(slug, fichier));
 
-const empreinteDe = (f) => new Promise((ok, ko) => {
+export const empreinteDe = (f) => new Promise((ok, ko) => {
   const h = crypto.createHash('sha1');
   createReadStream(f).on('error', ko).on('data', d => h.update(d)).on('end', () => ok(h.digest('hex')));
 });

@@ -8,15 +8,17 @@ Une galerie d'art pour ce que tu crées avec ton IA. Claude ou Codex accroche te
 
 ## Installer
 
-Il faut [Node.js](https://nodejs.org) 20 ou plus récent. My Art est testé sur Mac ; il est écrit pour marcher aussi sous Windows et Linux, sans y avoir été essayé.
+Il faut un Mac et [Node.js](https://nodejs.org) 20 ou plus récent.
 
 ### La façon simple
 
-Colle cette phrase dans Claude Code ou Codex, sur ton ordinateur :
+Colle cette phrase dans Claude Code ou Codex, sur ton Mac :
 
 ```text
 Installe My Art depuis https://github.com/RomainLegeais444/my-art en suivant son fichier AGENTS.md.
 ```
+
+L'IA installe la galerie, puis te propose d'y importer ce que tu as déjà créé. Tu choisis les dossiers où elle regarde, et rien n'est accroché sans ton accord.
 
 ### Claude Code, à la main
 
@@ -39,6 +41,7 @@ Ouvre ensuite une nouvelle conversation et écris « Ouvre My Art ».
 | Tu dis | Ce qui se passe |
 |---|---|
 | « Ouvre My Art » | La galerie s'ouvre dans ton navigateur |
+| « Importe mes créations dans My Art » | L'IA cherche dans les dossiers que tu choisis et te propose une sélection |
 | « Accroche cette image dans My Art » | L'IA la regarde, remplit sa fiche et la met au mur |
 | « Voici la nouvelle version, remplace l'ancienne » | L'ancienne reste comme variante, à comparer avec la nouvelle |
 | « Décroche le logo » | Il quitte le mur, le fichier reste |

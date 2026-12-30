@@ -79,6 +79,18 @@ test('taille lue sans ffmpeg : icône détourée, photo et film tournés par le 
   const v = path.join(base, 'v.mp4'); await fs.writeFile(v, Buffer.concat([boite('ftyp', Buffer.alloc(8)), boite('moov', boite('trak', boite('tkhd', tk)))])); assert.deepEqual(await tailleDe(v), { w: 1080, h: 1920, icone: false });
 });
 
+test('importer : cherche dans le dossier choisi, écarte petits, doubles, captures et déjà au mur, puis accroche la liste', async () => {
+  const d = path.join(base, 'Mes créations'); await fs.mkdir(path.join(d, 'node_modules'), { recursive: true });
+  const g = (n, c, w = 500, h = 400) => fs.writeFile(path.join(d, n), png(w, h, c));
+  await g('affiche.png', [9, 9, 9]); await g('copie.png', [9, 9, 9]); await g('logo.png', [90, 9, 9]); await g('mini.png', [1, 1, 1], 50, 50); await g('Capture d’écran 1.png', [4, 4, 4]); await g('node_modules/x.png', [5, 5, 5]); await fs.writeFile(path.join(d, 'faux.png'), 'x');
+  const r = lancer('chercher', d); assert.match(r, /2 création/); assert.match(r, /2 trop petite\(s\) ou illisible\(s\), 1 déjà/); assert.doesNotMatch(r, /écran|node_modules|mini/);
+  assert.match(lancer('chercher', d, '--limite', '1'), /1 montrée/); assert.match(rate('chercher'), /dossier/); assert.match(rate('chercher', d + 'x'), /introuvable/);
+  const l = path.join(base, 'liste.json'), o = { marque: 'Import', rubrique: 'affiches', type: 'Affiche' };
+  await fs.writeFile(l, JSON.stringify([{ ...o, fichier: path.join(d, 'affiche.png'), titre: 'Une' }, { ...o, fichier: path.join(d, 'logo.png'), titre: 'Deux', rubrique: 'autre' }]));
+  const s = spawnSync(process.execPath, [cmd, 'importer', l], { env, encoding: 'utf8' }); assert.equal(s.status, 1); assert.match(s.stdout, /Accrochée : Une[\s\S]*REFUSÉE[\s\S]*rubrique[\s\S]*1 accrochée\(s\) sur 2/);
+  assert.match(lancer('chercher', d), /1 création/);
+});
+
 test('même numéro de version partout', async () => {
   const v = async (f) => JSON.parse(await fs.readFile(path.join(ICI, f), 'utf8')).version, { VERSION } = await import('../plugins/my-art/lib/reglages.mjs');
   for (const f of ['package.json', 'plugins/my-art/.claude-plugin/plugin.json', 'plugins/my-art/.codex-plugin/plugin.json']) assert.equal(await v(f), VERSION, f);
