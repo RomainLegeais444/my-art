@@ -1,0 +1,20 @@
+{
+  "name": "my-art",
+  "interface": {
+    "displayName": "My Art"
+  },
+  "plugins": [
+    {
+      "name": "my-art",
+      "source": {
+        "source": "local",
+        "path": "./plugins/my-art"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}

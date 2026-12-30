@@ -1,0 +1,37 @@
+{
+  "name": "my-art",
+  "version": "1.0.0",
+  "description": "Une galerie d'art pour tes créations : ton IA accroche tes images et tes vidéos, tu les visites dans ton navigateur.",
+  "author": {
+    "name": "Romain Legeais",
+    "url": "https://github.com/RomainLegeais444"
+  },
+  "homepage": "https://github.com/RomainLegeais444/my-art",
+  "repository": "https://github.com/RomainLegeais444/my-art",
+  "license": "MIT",
+  "keywords": [
+    "gallery",
+    "portfolio",
+    "design",
+    "images",
+    "videos"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "My Art",
+    "shortDescription": "Une galerie d'art pour tes créations",
+    "longDescription": "Une galerie d'art pour tes créations : ton IA accroche tes images et tes vidéos, tu les visites dans ton navigateur.",
+    "developerName": "Romain Legeais",
+    "category": "Design",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/RomainLegeais444/my-art",
+    "defaultPrompt": [
+      "Ouvre My Art",
+      "Accroche cette image dans My Art"
+    ],
+    "brandColor": "#111111"
+  }
+}

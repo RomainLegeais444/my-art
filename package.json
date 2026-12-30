@@ -1,0 +1,17 @@
+{
+  "name": "my-art",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Une galerie d'art pour tes créations : ton IA accroche tes images et tes vidéos, tu les visites dans ton navigateur.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "my-art",
+  "description": "Une galerie d'art pour tes créations : ton IA accroche tes images et tes vidéos, tu les visites dans ton navigateur.",
+  "owner": {
+    "name": "Romain Legeais"
+  },
+  "plugins": [
+    {
+      "name": "my-art",
+      "source": "./plugins/my-art",
+      "description": "Une galerie d'art pour tes créations : ton IA accroche tes images et tes vidéos, tu les visites dans ton navigateur."
+    }
+  ]
+}
