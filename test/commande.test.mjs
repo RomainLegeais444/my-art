@@ -91,6 +91,11 @@ test('importer : cherche dans le dossier choisi, écarte petits, doubles, captur
   assert.match(lancer('chercher', d), /1 création/);
 });
 
+test('skill relié par un lien symbolique : la commande marche', async () => {
+  const l = path.join(base, 'lien-skill'); await fs.symlink(path.join(PLUGIN, 'skills/my-art'), l);
+  assert.match(execFileSync(process.execPath, [path.join(l, 'my-art.mjs'), 'etat'], { env, encoding: 'utf8' }), /Version : /);
+});
+
 test('même numéro de version partout', async () => {
   const v = async (f) => JSON.parse(await fs.readFile(path.join(ICI, f), 'utf8')).version, { VERSION } = await import('../plugins/my-art/lib/reglages.mjs');
   for (const f of ['package.json', 'plugins/my-art/.claude-plugin/plugin.json', 'plugins/my-art/.codex-plugin/plugin.json']) assert.equal(await v(f), VERSION, f);

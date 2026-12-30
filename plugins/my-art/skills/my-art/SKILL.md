@@ -5,10 +5,10 @@ description: Accroche des images et des vidéos dans My Art, la galerie d'art lo
 
 # My Art
 
-La commande est `bin/my-art.mjs`, deux dossiers au-dessus de celui de ce SKILL.md. Lance-la avec Node 20 ou plus récent, par son chemin absolu entre guillemets :
+La commande est `my-art.mjs`, à côté de ce SKILL.md. Lance-la avec Node 20 ou plus récent, par son chemin absolu entre guillemets :
 
 ```bash
-node "<dossier de ce SKILL.md>/../../bin/my-art.mjs" ouvrir
+node "<dossier de ce SKILL.md>/my-art.mjs" ouvrir
 ```
 
 La galerie est dans `~/My Art` et son cache dans `~/.cache/my-art`, hors du dossier de travail. Si ton bac à sable refuse d'y écrire ou d'ouvrir un port local, demande l'autorisation pour cette commande au lieu de changer de dossier.
